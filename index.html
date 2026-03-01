@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Painel de gestão – Kuenha</title>
+  <meta name="description" content="Gerencia aqui o seu negócio!" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #181368;
+      --orange:  #92400e;
+      --green:   #16a34a;
+      --blue:    #1e3a8a;
+      --g50:  #f9fafb;
+      --g100: #f3f4f6;
+      --g200: #e5e7eb;
+      --g300: #d1d5db;
+      --g400: #9ca3af;
+      --g500: #6b7280;
+      --g700: #374151;
+      --g900: #111827;
+      --white: #ffffff;
+      --sidebar-w: 260px;
+      --nav-h: 54px;
+      --r: 10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--g100);
+      color: var(--g900);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--g300); border-radius: 99px; }
+
+    /* ══ NAVBAR ══ */
+    .navbar {
+      position: sticky; top: 0; z-index: 200;
+      height: var(--nav-h);
+      background: var(--navy);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; gap: 12px; flex-shrink: 0;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+
+    .hamburger {
+      background: none; border: none;
+      color: rgba(255,255,255,.8); font-size: 20px;
+      cursor: pointer; padding: 6px; border-radius: 6px;
+      transition: background .15s; line-height: 1;
+      display: flex; align-items: center;
+    }
+    .hamburger:hover { background: rgba(255,255,255,.1); }
+
+    .nav-logo { display: flex; align-items: center; gap: 9px; }
+
+    .logo-mark {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg,#f97316,#b45309);
+      border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 17px;
+      color: white; flex-shrink: 0;
+    }
+
+    .logo-text { font-size: 20px; font-weight: 800; color: white; letter-spacing: -.4px; }
+    .logo-text span { color: #fb923c; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+
+    .nav-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg,#f97316,#92400e);
+      border: 2px solid rgba(255,255,255,.25);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 13px;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* ══ LAYOUT ══ */
+    .layout { display: flex; flex: 1; min-height: calc(100vh - var(--nav-h)); position: relative; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar {
+      width: var(--sidebar-w); min-width: var(--sidebar-w);
+      background: var(--white); border-right: 1px solid var(--g200);
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow-y: auto; overflow-x: hidden;
+      flex-shrink: 0; padding-bottom: 16px;
+      transition: transform .28s cubic-bezier(.4,0,.2,1), box-shadow .28s;
+    }
+
+    .sidebar-scroll { padding: 10px 8px; flex: 1; }
+    .sidebar ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+
+    .sidebar ul li a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      color: var(--g700); font-size: 13.5px; font-weight: 500;
+      transition: all .15s; white-space: nowrap;
+    }
+    .sidebar ul li a:hover { background: var(--g100); color: var(--g900); }
+    .sidebar ul li a.active { background: #fff7ed; color: var(--orange); font-weight: 700; }
+    .sidebar ul li a i { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+    .sidebar-footer {
+      padding: 0 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border: 1.5px solid #ef4444; border-radius: 8px;
+      color: #ef4444; background: none; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+      width: 100%; justify-content: center;
+    }
+    .logout-btn:hover { background: #ef4444; color: white; }
+
+    .powered-by {
+      font-size: 11.5px; color: var(--g400);
+      display: flex; gap: 4px; align-items: center;
+      border-top: 1px solid var(--g200); width: 100%;
+      padding-top: 10px; justify-content: center;
+    }
+    .powered-by a { color: var(--orange); font-weight: 600; }
+
+    /* ══ OVERLAY ══ */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.4); z-index: 149;
+      backdrop-filter: blur(2px);
+    }
+    .overlay.show { display: block; }
+
+    /* ══ MAIN ══ */
+    .main { flex: 1; min-width: 0; padding: 20px 18px 48px; overflow-y: auto; }
+
+    .page-title {
+      font-size: clamp(18px,4vw,22px); font-weight: 800;
+      color: var(--orange); margin-bottom: 18px;
+    }
+
+    /* CARD base */
+    .card { background: var(--white); border: 1px solid var(--g200); border-radius: var(--r); }
+
+    /* ══ TOP GRID ══ */
+    .top-grid { display: grid; grid-template-columns: 1fr 268px; gap: 14px; margin-bottom: 16px; }
+
+    /* Slider */
+    .slider-card { border-radius: var(--r); overflow: hidden; position: relative; }
+
+    .slide { display: none; }
+    .slide.on { display: block; }
+
+    .slide-inner {
+      width: 100%; height: 210px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px; text-align: center; padding: 20px;
+    }
+
+    .s1 { background: linear-gradient(135deg,#1e3a8a,#4338ca); }
+    .s2 { background: linear-gradient(135deg,#92400e,#c2410c); }
+    .s3 { background: linear-gradient(135deg,#064e3b,#065f46); }
+    .s4 { background: linear-gradient(135deg,#1e1b4b,#312e81); }
+
+    .slide-emoji  { font-size: 36px; }
+    .slide-title  { font-size: 16px; font-weight: 700; color: white; text-shadow: 0 1px 4px rgba(0,0,0,.3); }
+    .slide-sub    { font-size: 12px; color: rgba(255,255,255,.7); }
+
+    .slide-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,.85); border: none; border-radius: 50%;
+      width: 30px; height: 30px; font-size: 18px; line-height: 1;
+      cursor: pointer; z-index: 5; transition: background .15s;
+      color: var(--g700); display: flex; align-items: center; justify-content: center;
+    }
+    .slide-btn:hover { background: white; }
+    .slide-btn.prev { left: 8px; }
+    .slide-btn.next { right: 8px; }
+
+    .slide-dots {
+      position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 5px;
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,.45); cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .dot.on { background: white; transform: scale(1.35); }
+
+    /* Profile card */
+    .profile-card { border-radius: var(--r); display: flex; flex-direction: column; }
+
+    .profile-top {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 8px; padding: 20px 16px 14px;
+    }
+
+    .avatar {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: linear-gradient(135deg,#f97316,#92400e);
+      border: 3px solid var(--g200);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+
+    .profile-name { font-weight: 700; font-size: 15px; }
+    .profile-role { font-size: 12px; color: var(--g400); }
+
+    .profile-balance { border-top: 1px solid var(--g200); padding: 12px 16px; }
+    .balance-lbl { font-size: 11.5px; color: var(--g500); margin-bottom: 5px; }
+
+    .balance-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+    .balance-val {
+      font-size: 16px; font-weight: 800;
+      color: var(--green);           /* ← verde conforme pedido */
+      letter-spacing: -.3px;
+    }
+
+    .balance-toggle {
+      background: none; border: none; cursor: pointer;
+      color: var(--g400); font-size: 16px;
+      transition: color .15s; padding: 2px; flex-shrink: 0;
+    }
+    .balance-toggle:hover { color: var(--g700); }
+
+    /* ══ PERFORMANCE ══ */
+    .perf-card { padding: 16px; margin-bottom: 16px; }
+    .section-title { font-size: 14.5px; font-weight: 700; color: var(--g900); margin-bottom: 14px; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+
+    .metric {
+      border: 1px solid var(--g200); border-radius: 8px; padding: 12px;
+      display: flex; align-items: center; gap: 12px;
+      background: var(--g50); transition: box-shadow .15s;
+    }
+    .metric:hover { box-shadow: 0 2px 10px rgba(0,0,0,.07); }
+
+    .metric-icon {
+      width: 48px; height: 48px; background: var(--white);
+      border: 1px solid var(--g200); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+
+    .metric-body { min-width: 0; }
+
+    .metric-val {
+      font-size: 19px; font-weight: 800; color: var(--blue);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .metric-lbl { font-size: 11.5px; color: var(--g500); margin-top: 2px; }
+
+    /* ══ SALES TABLE ══ */
+    .table-card { padding: 16px; margin-bottom: 16px; }
+    .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { border-bottom: 1px solid var(--g200); }
+
+    th {
+      text-transform: uppercase; font-size: 10.5px; font-weight: 700;
+      color: var(--g400); letter-spacing: .6px;
+      padding: 8px 14px; text-align: left; white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 14px; color: var(--g700);
+      border-bottom: 1px solid var(--g100); white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--g50); }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 2px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-blue   { background: #dbeafe; color: #1e40af; }
+    .badge-orange { background: #ffedd5; color: #9a3412; }
+
+    /* ══ BOTTOM GRID ══ */
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+    .ql-card {
+      border-radius: var(--r); overflow: hidden; cursor: pointer;
+      transition: transform .18s, box-shadow .18s; display: block;
+    }
+    .ql-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.14); }
+
+    .ql-inner {
+      width: 100%; height: 160px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 8px; padding: 16px; text-align: center;
+    }
+    .ql-blue   { background: linear-gradient(135deg,#1e3a8a,#3730a3); }
+    .ql-orange { background: linear-gradient(135deg,#92400e,#b45309); }
+
+    .ql-emoji { font-size: 30px; }
+    .ql-title { font-size: 14px; font-weight: 700; color: white; }
+    .ql-sub   { font-size: 11px; color: rgba(255,255,255,.72); }
+
+    /* Calendar */
+    .cal-card { padding: 14px; border-radius: var(--r); }
+
+    .cal-head {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 10px;
+    }
+    .cal-month { font-size: 13.5px; font-weight: 700; color: var(--g900); }
+    .cal-nav {
+      background: none; border: none; cursor: pointer;
+      color: var(--g400); font-size: 16px; padding: 2px 6px;
+      border-radius: 4px; transition: color .15s, background .15s;
+    }
+    .cal-nav:hover { color: var(--g900); background: var(--g100); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 1px; }
+
+    .day-name {
+      font-size: 9.5px; font-weight: 700; color: var(--g400);
+      text-align: center; padding: 4px 0; text-transform: uppercase;
+    }
+
+    .day {
+      font-size: 11px; text-align: center; padding: 5px 1px;
+      border-radius: 5px; cursor: pointer; color: var(--g700);
+      transition: background .12s;
+    }
+    .day:hover { background: var(--g100); }
+    .day.out   { color: var(--g300); }
+    .day.wknd  { color: #b45309; }
+    .day.today { background: var(--navy); color: white !important; font-weight: 700; }
+
+    /* ════════════════════════════
+       RESPONSIVE
+    ════════════════════════════ */
+
+    /* Tablet landscape ≤ 1100px */
+    @media (max-width: 1100px) {
+      .top-grid { grid-template-columns: 1fr; }
+
+      .profile-card { flex-direction: row; }
+
+      .profile-top {
+        flex-direction: row; justify-content: flex-start;
+        padding: 14px 16px; gap: 14px; flex: 1; align-items: center;
+      }
+
+      .avatar { width: 62px; height: 62px; font-size: 22px; }
+
+      .profile-balance {
+        border-top: none; border-left: 1px solid var(--g200);
+        min-width: 200px; display: flex; flex-direction: column; justify-content: center;
+      }
+
+      .metrics-grid { grid-template-columns: repeat(3,1fr); }
+
+      .bottom-grid { grid-template-columns: 1fr 1fr; }
+      .bottom-grid .cal-card { grid-column: 1 / -1; }
+    }
+
+    /* Tablet portrait ≤ 820px */
+    @media (max-width: 820px) {
+      .metrics-grid { grid-template-columns: repeat(2,1fr); }
+    }
+
+    /* Mobile sidebar breakpoint ≤ 768px */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed; top: var(--nav-h); left: 0; bottom: 0;
+        z-index: 150; transform: translateX(-100%);
+        box-shadow: 4px 0 24px rgba(0,0,0,.15);
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    /* Mobile ≤ 600px */
+    @media (max-width: 600px) {
+      .main { padding: 14px 12px 48px; }
+
+      .top-grid { grid-template-columns: 1fr; }
+
+      /* profile stack vertically again */
+      .profile-card { flex-direction: column; }
+
+      .profile-top {
+        flex-direction: column; text-align: center; align-items: center;
+        padding: 18px 16px 12px;
+      }
+
+      .profile-balance {
+        border-left: none; border-top: 1px solid var(--g200);
+        min-width: unset;
+      }
+
+      .slide-inner { height: 175px; }
+      .slide-title { font-size: 14px; }
+      .slide-emoji { font-size: 28px; }
+
+      .metrics-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+
+      .metric { padding: 10px; gap: 10px; }
+      .metric-icon { width: 42px; height: 42px; font-size: 18px; }
+      .metric-val  { font-size: 16px; }
+
+      .bottom-grid { grid-template-columns: 1fr 1fr; }
+      .bottom-grid .cal-card { grid-column: 1 / -1; }
+
+      .ql-inner { height: 130px; }
+      .ql-title { font-size: 13px; }
+
+      th, tbody td { padding: 8px 10px; }
+      table { font-size: 12px; }
+
+      .balance-val { font-size: 14px; }
+    }
+
+    /* Very small ≤ 400px */
+    @media (max-width: 400px) {
+      :root { --nav-h: 50px; }
+
+      .logo-text { font-size: 17px; }
+
+      .metrics-grid { grid-template-columns: 1fr; }
+
+      .metric-val { font-size: 17px; }
+
+      .bottom-grid { grid-template-columns: 1fr; }
+
+      .ql-inner { height: 115px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <button class="hamburger" id="hamburger" aria-label="Abrir menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <a href="#" class="nav-logo">
+      <div class="logo-mark">K</div>
+      <span class="logo-text">Kuen<span>ha</span></span>
+    </a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-avatar" title="Helio David">HD</div>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-scroll">
+      <ul>
+        <li><a href="#" class="active"><i class="fa-solid fa-house"></i><span>Painel de Desempenho</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-box-open"></i><span>Gestão de Produto</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-share-nodes"></i><span>Clube da Mixa</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-users"></i><span>Comunidade</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-ticket"></i><span>Evento</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-money-bill-wave"></i><span>Gestão de Vendas</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-rotate-left"></i><span>Gestão de Reembolsos</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-screwdriver-wrench"></i><span>Ferramentas</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-cube"></i><span>Apps</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-chart-bar"></i><span>Análise e Estatística</span></a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer">
+      <button class="logout-btn">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        Terminar Sessão
+      </button>
+      <div class="powered-by">
+        <span>Powered by</span>
+        <a href="https://www.kuenha.com/" target="_blank">Kuenha</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <h1 class="page-title">Painel de Desempenho</h1>
+
+    <!-- TOP GRID -->
+    <div class="top-grid">
+
+      <!-- SLIDER -->
+      <div class="card slider-card">
+        <div class="slides-wrap">
+          <div class="slide on">
+            <div class="slide-inner s1">
+              <div class="slide-emoji">📢</div>
+              <div class="slide-title">Novidades da Kuenha</div>
+              <div class="slide-sub">Fique a par das últimas actualizações</div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="slide-inner s2">
+              <div class="slide-emoji">🚀</div>
+              <div class="slide-title">Lance o seu Produto</div>
+              <div class="slide-sub">Comece a monetizar o seu conhecimento</div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="slide-inner s3">
+              <div class="slide-emoji">💡</div>
+              <div class="slide-title">Dicas para Vender Mais</div>
+              <div class="slide-sub">Estratégias comprovadas para crescer</div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="slide-inner s4">
+              <div class="slide-emoji">🎯</div>
+              <div class="slide-title">Alcance os seus Objetivos</div>
+              <div class="slide-sub">Ferramentas poderosas ao seu alcance</div>
+            </div>
+          </div>
+          <button class="slide-btn prev" id="prev">&#8249;</button>
+          <button class="slide-btn next" id="next">&#8250;</button>
+          <div class="slide-dots" id="dots"></div>
+        </div>
+      </div>
+
+      <!-- PROFILE CARD -->
+      <div class="card profile-card">
+        <div class="profile-top">
+          <div class="avatar">HD</div>
+          <div>
+            <div class="profile-name">Helio David</div>
+            <div class="profile-role">Creator</div>
+          </div>
+        </div>
+        <div class="profile-balance">
+          <div class="balance-lbl">Seu saldo na kuenha:</div>
+          <div class="balance-row">
+            <span class="balance-val" id="balVal">190 534,00 MZN</span>
+            <button class="balance-toggle" id="balBtn" title="Mostrar/Ocultar">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE THIS WEEK -->
+    <div class="card perf-card">
+      <p class="section-title">Perfomance desta semana</p>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-icon">🛒</div>
+          <div class="metric-body">
+            <div class="metric-val">1 000</div>
+            <div class="metric-lbl">Vendas</div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon">👥</div>
+          <div class="metric-body">
+            <div class="metric-val">0</div>
+            <div class="metric-lbl">Mixeiros</div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon">💰</div>
+          <div class="metric-body">
+            <div class="metric-val" style="font-size:15px;">203 563,56 AOA</div>
+            <div class="metric-lbl">Ganhos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAST SALES TABLE -->
+    <div class="card table-card">
+      <p class="section-title">Últimas Vendas</p>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Preço</th>
+              <th>Canal de Venda</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Curso de Marketing Digital</td>
+              <td>12 500,00 AOA</td>
+              <td>Website</td>
+              <td><span class="badge badge-green">Concluída</span></td>
+            </tr>
+            <tr>
+              <td>E-book: Vendas Online</td>
+              <td>4 999,00 AOA</td>
+              <td>WhatsApp</td>
+              <td><span class="badge badge-green">Concluída</span></td>
+            </tr>
+            <tr>
+              <td>Mentoria Individual</td>
+              <td>35 000,00 AOA</td>
+              <td>Instagram</td>
+              <td><span class="badge badge-blue">Em Processo</span></td>
+            </tr>
+            <tr>
+              <td>Workshop Liderança</td>
+              <td>8 750,00 AOA</td>
+              <td>Facebook</td>
+              <td><span class="badge badge-orange">Pendente</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOTTOM GRID -->
+    <div class="bottom-grid">
+
+      <a href="https://youtube.com/playlist?list=PLCLwwdTTPWSj8SK3PyJv01TV4bwSP1afj" target="_blank" class="ql-card">
+        <div class="ql-inner ql-blue">
+          <div class="ql-emoji">▶️</div>
+          <div class="ql-title">Aprenda a Vender Online</div>
+          <div class="ql-sub">Assista ao tutorial completo</div>
+        </div>
+      </a>
+
+      <a href="https://app.kuenha.com/creator/product" target="_blank" class="ql-card">
+        <div class="ql-inner ql-orange">
+          <div class="ql-emoji">➕</div>
+          <div class="ql-title">Criar Novo Produto</div>
+          <div class="ql-sub">Comece a monetizar já</div>
+        </div>
+      </a>
+
+      <div class="card cal-card">
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev">&#8249;</button>
+          <span class="cal-month" id="calMonth"></span>
+          <button class="cal-nav" id="calNext">&#8250;</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  /* ── Sidebar toggle ── */
+  const sidebar   = document.getElementById('sidebar');
+  const overlay   = document.getElementById('overlay');
+  const hamburger = document.getElementById('hamburger');
+
+  const openSB  = () => { sidebar.classList.add('open'); overlay.classList.add('show'); document.body.style.overflow='hidden'; };
+  const closeSB = () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); document.body.style.overflow=''; };
+
+  hamburger.addEventListener('click', () => sidebar.classList.contains('open') ? closeSB() : openSB());
+  overlay.addEventListener('click', closeSB);
+  sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { if (window.innerWidth <= 768) closeSB(); }));
+  window.addEventListener('resize', () => { if (window.innerWidth > 768) closeSB(); });
+
+  /* ── Slider ── */
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  let cur = 0, autoTimer;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[cur].classList.remove('on');
+    dotsEl.children[cur].classList.remove('on');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('on');
+    dotsEl.children[cur].classList.add('on');
+    clearInterval(autoTimer);
+    autoTimer = setInterval(() => goTo(cur + 1), 5000);
+  }
+
+  document.getElementById('prev').addEventListener('click', () => goTo(cur - 1));
+  document.getElementById('next').addEventListener('click', () => goTo(cur + 1));
+  autoTimer = setInterval(() => goTo(cur + 1), 5000);
+
+  // Swipe support
+  let tx = null;
+  const wrap = document.querySelector('.slides-wrap');
+  wrap.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  wrap.addEventListener('touchend',   e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) goTo(dx < 0 ? cur + 1 : cur - 1);
+    tx = null;
+  }, { passive: true });
+
+  /* ── Balance toggle ── */
+  let balShown = true;
+  const balVal = document.getElementById('balVal');
+  const balBtn = document.getElementById('balBtn');
+  const realBal = '190 534,00 MZN';
+
+  balBtn.addEventListener('click', () => {
+    balShown = !balShown;
+    balVal.textContent = balShown ? realBal : '••••••••••';
+    balBtn.innerHTML = balShown ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>';
+  });
+
+  /* ── Calendar ── */
+  const MONTHS   = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const DAY_NAMES = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  let calDate = new Date(2026, 2, 1);
+
+  function renderCal() {
+    const g = document.getElementById('calGrid');
+    const y = calDate.getFullYear(), m = calDate.getMonth();
+    document.getElementById('calMonth').textContent = MONTHS[m] + ' ' + y;
+    g.innerHTML = '';
+
+    DAY_NAMES.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'day-name'; el.textContent = d;
+      g.appendChild(el);
+    });
+
+    const first = new Date(y, m, 1);
+    let offset = first.getDay();
+    offset = offset === 0 ? 6 : offset - 1;
+
+    const prevMax = new Date(y, m, 0).getDate();
+    const total   = new Date(y, m + 1, 0).getDate();
+    const today   = new Date();
+
+    for (let i = 0; i < offset; i++) {
+      const el = document.createElement('div');
+      el.className = 'day out';
+      el.textContent = prevMax - offset + i + 1;
+      g.appendChild(el);
+    }
+
+    for (let d = 1; d <= total; d++) {
+      const dow = new Date(y, m, d).getDay();
+      let cls = 'day';
+      if (dow === 0 || dow === 6) cls += ' wknd';
+      if (d === today.getDate() && m === today.getMonth() && y === today.getFullYear()) cls += ' today';
+      const el = document.createElement('div');
+      el.className = cls; el.textContent = d;
+      g.appendChild(el);
+    }
+
+    const filled = offset + total;
+    const rem = (Math.ceil(filled / 7) * 7) - filled;
+    for (let d = 1; d <= rem; d++) {
+      const el = document.createElement('div');
+      el.className = 'day out'; el.textContent = d;
+      g.appendChild(el);
+    }
+  }
+
+  document.getElementById('calPrev').addEventListener('click', () => { calDate.setMonth(calDate.getMonth() - 1); renderCal(); });
+  document.getElementById('calNext').addEventListener('click', () => { calDate.setMonth(calDate.getMonth() + 1); renderCal(); });
+  renderCal();
+</script>
+</body>
+</html>
